@@ -1,0 +1,30 @@
+logs/
+outputs/
+engines/
+*.mp4
+*.engine
+__pycache__/
+node_modules/
+.env
+.venv-train/
+data/
+node_modules/
+models/color/best.pt
+*.mp4
+*.pt
+# Environments & dependencies
+.venv*
+venv/
+node_modules/
+__pycache__/
+
+# Large ML models, TensorRT engines, datasets & videos
+models/
+engines/
+data/
+outputs/
+*.mp4
+*.pt
+*.onnx
+*.onnx.data
+*.engine

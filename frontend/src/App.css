@@ -1,0 +1,22 @@
+.wrap { max-width: 1000px; margin: 0 auto; padding: 24px; }
+header { display: flex; justify-content: space-between; align-items: center; }
+h1 { font-size: 22px; margin: 0; }
+.status { font-size: 14px; color: #8b949e; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 20px 0; }
+.card, .panel { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 16px; }
+.card .n { font-size: 36px; font-weight: 700; }
+.card .l { color: #8b949e; font-size: 14px; }
+.panel { margin-bottom: 20px; }
+.panel h2 { font-size: 16px; margin: 0 0 12px; }
+.bar-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 14px; }
+.bar-row .name { width: 70px; }
+.bar { height: 14px; border-radius: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #30363d; }
+th { color: #8b949e; font-weight: 500; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; border: 1px solid #555; vertical-align: middle; }
+@media (max-width: 600px) { .cards { grid-template-columns: 1fr; } }
+.video { position: relative; background: #000; border-radius: 8px; overflow: hidden; }
+.video video { width: 100%; display: block; }
+.video-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #8b949e; background: #000a; }
