@@ -4,24 +4,18 @@ An end-to-end computer vision pipeline: a live RTSP stream goes through an NVIDI
 
 Built for the Elansol Technologies Computer Vision internship assignment.
 
+![Dashboard](docs/dashboard.png)
+
 ## Architecture
 
 ```
-traffic.mp4 ──FFmpeg──▶ MediaMTX (RTSP) ──▶ DeepStream pipeline (Docker, GPU)
-                                              │  nvstreammux
-                                              │  nvinfer  primary   (TrafficCamNet: vehicle detector)
-                                              │  nvtracker          (NvDCF: unique ID per vehicle)
-                                              │  nvinfer  secondary (ResNet18: color of each vehicle crop)
-                                              │  Python probe       (line-crossing logic)
-                                              ▼
-                                        in-memory queue ──▶ writer thread
-                                                                 │
-                                                                 ▼
-                                                           PostgreSQL
-                                                                 ▲
-                                          Express API (/api/stats, /api/events)
-                                                                 ▲
-                                                    React dashboard (polls every 2 s)
+traffic.mp4 ─FFmpeg─▶ MediaMTX ──rtsp /traffic──▶ DeepStream (Docker, GPU)
+                         ▲                          │  detector → tracker → color classifier
+                         │ rtsp /annotated          ├─▶ line-crossing probe ─▶ queue ─▶ writer thread ─▶ PostgreSQL
+                         └──────────────────────────┘  └─▶ OSD + H.264 encode (boxes, IDs, colors)
+
+MediaMTX ──HLS :8888──▶ React dashboard (live video)
+PostgreSQL ◀── Express API ◀── React dashboard (stats and table, polled every 2 s)
 ```
 
 ### How it works
@@ -33,6 +27,7 @@ traffic.mp4 ──FFmpeg──▶ MediaMTX (RTSP) ──▶ DeepStream pipeline 
 5. **Line crossing.** A Python probe (built on `pyservicemaker`) remembers each tracked vehicle's previous center position. When the center moves across the counting line, the vehicle is counted once with a direction.
 6. **Persistence.** The probe never talks to the database directly. It puts the event on a queue, and a background thread inserts it into PostgreSQL, so a slow database cannot stall the video pipeline.
 7. **Dashboard.** An Express API reads PostgreSQL. The React app polls it every 2 seconds and shows the total, the up/down split, a color breakdown and the most recent crossings.
+8. **Live video.** After the color classifier, `nvdsosd` draws boxes, IDs and color labels, the video is H.264-encoded and published back to MediaMTX as `rtsp://localhost:8554/annotated`. The dashboard plays it over HLS with `hls.js`.
 
 ### Counting logic
 
@@ -54,10 +49,10 @@ traffic.mp4 ──FFmpeg──▶ MediaMTX (RTSP) ──▶ DeepStream pipeline 
 ├── schema.sql                # PostgreSQL table definition
 ├── train_color.py            # Fine-tunes the color classifier
 ├── export_color.py           # Exports the trained model to ONNX
-├── models/color/             # color.onnx and labels.txt
+├── docs/                     # Screenshots
+├── models/color/             # color.onnx and labels.txt (trained color classifier)
 ├── backend/                  # Express API
 ├── frontend/                 # React dashboard (Vite)
-├── experiments/              # Exploration and debugging scripts
 ├── .env.example              # Template for database settings
 └── README.md
 ```
@@ -85,7 +80,7 @@ docker pull ghcr.io/nvidia/deepstream:9.2-triton-multiarch
 ### 1. Clone and configure
 
 ```bash
-git clone <your-repo-url> vehicle-analytics
+git clone https://github.com/kanhaiya0318/vehicle-analytics.git
 cd vehicle-analytics
 cp .env.example .env        # then edit POSTGRES_PASSWORD
 ```
@@ -184,6 +179,24 @@ chmod +x run.sh
 - Watch the dashboard update as vehicles cross the line. Stop the pipeline with `Ctrl+C`.
 - `run.sh` uses `--network host` so the container can reach MediaMTX on `localhost`.
 
+
+### Live annotated video
+
+While the pipeline runs, the annotated stream is available at:
+
+- VLC: `rtsp://localhost:8554/annotated`
+- Browser/HLS: `http://localhost:8888/annotated/index.m3u8` (the dashboard plays this)
+
+HLS adds a delay of about 3 to 6 seconds. Set `VITE_HLS_URL` to change the stream URL.
+
+### Stopping
+
+Press `Ctrl+C` in the pipeline terminal, or from another terminal:
+
+```bash
+docker stop $(docker ps -q --filter ancestor=vehicle-ds)
+```
+
 To reset the data before a demo:
 
 ```bash
@@ -242,4 +255,4 @@ rm -f models/color/color.onnx_b16_gpu0_fp16.engine   # delete the old cached eng
 - Only the `car` class is counted.
 - Color accuracy drops on very small, blurry or backlit vehicles.
 - The counting line is fixed in code, not configurable from the dashboard.
-- Bonus feature (live annotated video in the dashboard) is not implemented yet.
+- The live video uses HLS, so it lags real time by a few seconds.
