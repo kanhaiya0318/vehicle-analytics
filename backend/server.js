@@ -1,3 +1,9 @@
+// Read-only REST API for the dashboard.
+//   GET /api/stats          total, per-color and per-direction counts
+//   GET /api/events?limit=  most recent crossings (max 100)
+// Database settings come from POSTGRES_* environment variables (see .env.example).
+// Run:  node --env-file=.env backend/server.js
+
 const express = require("express");
 const cors = require("cors");
 const { Pool } = require("pg");

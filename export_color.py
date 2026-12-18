@@ -1,3 +1,11 @@
+"""Export models/color/best.pt to ONNX for DeepStream (nvinfer).
+
+Softmax is baked into the model, so nvinfer receives class probabilities.
+Writes models/color/color.onnx and models/color/labels.txt.
+CLASSES must match the list in train_color.py.
+
+Usage:  python3 export_color.py
+"""
 import torch, torch.nn as nn
 from torchvision import models
 

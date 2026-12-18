@@ -2,8 +2,11 @@ import VideoPlayer from "./VideoPlayer";
 import { useEffect, useState } from "react";
 import "./App.css";
 
+// Dashboard: polls the Express API every 2 seconds and shows the live video,
+// totals, color breakdown and the most recent crossings.
 const API = import.meta.env.VITE_API_URL || "http://localhost:4000";
 
+// Swatch/bar colors for each class the color classifier can output.
 const COLORS = {
   black: "#222", white: "#f2f2f2", silver: "#c0c0c0", grey: "#808080",
   red: "#e03131", blue: "#1c7ed6", green: "#2f9e44", yellow: "#fab005",
