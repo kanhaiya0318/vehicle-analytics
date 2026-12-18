@@ -1,30 +1,18 @@
-logs/
-outputs/
-engines/
-*.mp4
-*.engine
-__pycache__/
-node_modules/
+# secrets
 .env
-.venv-train/
-data/
-node_modules/
-models/color/best.pt
-*.mp4
-*.pt
-# Environments & dependencies
-.venv*
-venv/
+
+# dependencies and caches
+.venv*/
 node_modules/
 __pycache__/
 
-# Large ML models, TensorRT engines, datasets & videos
-models/
-engines/
-data/
+# runtime output, datasets and videos
+logs/
 outputs/
+data/
 *.mp4
-*.pt
-*.onnx
-*.onnx.data
+
+# rebuilt automatically at runtime / too large
+engines/
 *.engine
+models/color/best.pt
